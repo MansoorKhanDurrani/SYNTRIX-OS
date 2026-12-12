@@ -1,0 +1,11 @@
+# Compiled files
+*.exe
+*.o
+*.obj
+
+# Temporary compiler logs
+build-log.txt
+compile-output.txt
+compile-error.txt
+
+# VS Code temporary files

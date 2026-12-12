@@ -18,7 +18,7 @@ struct Process {
 };
 
 // Display registered processes
-void displayProcesses(const vector<Process>& processes) {
+inline void displayProcesses(const vector<Process>& processes) {
 
     cout << "\n========== PROCESS DETAILS ==========\n";
     cout << "Process ID\tArrival\tBurst\tPriority\tMemory\n";
