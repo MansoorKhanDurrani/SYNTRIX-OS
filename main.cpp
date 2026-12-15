@@ -4,6 +4,7 @@
 
 #include "include/common.h"
 #include "include/cpu_scheduling.h"
+#include "include/memory_management.h"
 
 using namespace std;
 
@@ -134,9 +135,15 @@ int main() {
                 break;
 
             case 4:
-                cout << "\nMemory Management Module "
-                     << "will be implemented later.\n";
-                break;
+
+    if (processes.empty()) {
+        cout << "\nPlease register processes first!\n";
+    }
+    else {
+        firstFitMemoryAllocation(processes);
+    }
+
+    break;
 
             case 5:
                 cout << "\nDeadlock Management Module "
