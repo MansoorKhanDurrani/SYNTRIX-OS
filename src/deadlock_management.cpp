@@ -1,0 +1,163 @@
+
+#include "../include/deadlock_management.h"
+
+#include <iostream>
+#include <vector>
+
+using namespace std;
+
+// Banker's Algorithm
+void bankersAlgorithm() {
+
+    int processCount, resourceCount;
+
+    cout << "\n========== BANKER'S ALGORITHM ==========\n";
+
+    cout << "Enter number of processes: ";
+    cin >> processCount;
+
+    cout << "Enter number of resource types: ";
+    cin >> resourceCount;
+
+    if (processCount <= 0 || resourceCount <= 0) {
+        cout << "\nInvalid input!\n";
+        return;
+    }
+
+    vector<vector<int>> allocation(
+        processCount, vector<int>(resourceCount)
+    );
+
+    vector<vector<int>> maximum(
+        processCount, vector<int>(resourceCount)
+    );
+
+    vector<vector<int>> need(
+        processCount, vector<int>(resourceCount)
+    );
+
+    vector<int> available(resourceCount);
+
+    // Input Allocation Matrix
+    cout << "\nEnter Allocation Matrix:\n";
+
+    for (int i = 0; i < processCount; i++) {
+        cout << "P" << i << ": ";
+
+        for (int j = 0; j < resourceCount; j++) {
+            cin >> allocation[i][j];
+        }
+    }
+
+    // Input Maximum Matrix
+    cout << "\nEnter Maximum Matrix:\n";
+
+    for (int i = 0; i < processCount; i++) {
+        cout << "P" << i << ": ";
+
+        for (int j = 0; j < resourceCount; j++) {
+            cin >> maximum[i][j];
+        }
+    }
+
+    // Input Available Resources
+    cout << "\nEnter Available Resources:\n";
+
+    for (int j = 0; j < resourceCount; j++) {
+        cin >> available[j];
+    }
+
+    // Calculate Need Matrix
+    for (int i = 0; i < processCount; i++) {
+        for (int j = 0; j < resourceCount; j++) {
+
+            if (maximum[i][j] < allocation[i][j]) {
+                cout << "\nInvalid matrices: Maximum cannot be less than Allocation.\n";
+                return;
+            }
+
+            need[i][j] = maximum[i][j] - allocation[i][j];
+        }
+    }
+
+    // Banker's Safety Algorithm
+    vector<bool> finish(processCount, false);
+    vector<int> safeSequence;
+
+    vector<int> work = available;
+
+    while (safeSequence.size() < processCount) {
+
+        bool found = false;
+
+        for (int i = 0; i < processCount; i++) {
+
+            if (finish[i]) {
+                continue;
+            }
+
+            bool canExecute = true;
+
+            for (int j = 0; j < resourceCount; j++) {
+
+                if (need[i][j] > work[j]) {
+                    canExecute = false;
+                    break;
+                }
+            }
+
+            if (canExecute) {
+
+                for (int j = 0; j < resourceCount; j++) {
+                    work[j] += allocation[i][j];
+                }
+
+                safeSequence.push_back(i);
+                finish[i] = true;
+                found = true;
+            }
+        }
+
+        if (!found) {
+            break;
+        }
+    }
+
+    // Display Need Matrix
+    cout << "\nNeed Matrix:\n";
+
+    for (int i = 0; i < processCount; i++) {
+
+        cout << "P" << i << ": ";
+
+        for (int j = 0; j < resourceCount; j++) {
+            cout << need[i][j] << " ";
+        }
+
+        cout << "\n";
+    }
+
+    // Display Result
+    if (safeSequence.size() == processCount) {
+
+        cout << "\nSystem is in a SAFE state.\n";
+        cout << "Safe Sequence: ";
+
+        for (int i = 0; i < safeSequence.size(); i++) {
+
+            cout << "P" << safeSequence[i];
+
+            if (i != safeSequence.size() - 1) {
+                cout << " -> ";
+            }
+        }
+
+        cout << "\n";
+    }
+    else {
+        cout << "\nSystem is in an UNSAFE state.\n";
+        cout << "No safe sequence exists.\n";
+    }
+
+    cout << "========================================\n";
+}
