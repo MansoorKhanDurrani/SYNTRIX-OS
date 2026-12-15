@@ -3,8 +3,9 @@
 #define DEADLOCK_MANAGEMENT_H
 
 #include "common.h"
+#include "dashboard.h"
 
 // Banker's Algorithm
-void bankersAlgorithm();
+DeadlockResults bankersAlgorithm();
 
 #endif

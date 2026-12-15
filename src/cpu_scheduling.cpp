@@ -10,17 +10,6 @@ using namespace std;
 
 
 // ==========================================
-// GANTT CHART DATA STRUCTURE
-// ==========================================
-
-struct GanttEntry {
-    string processID;
-    int startTime;
-    int endTime;
-};
-
-
-// ==========================================
 // DISPLAY GANTT CHART
 // ==========================================
 
@@ -45,14 +34,20 @@ void displayGanttChart(const vector<GanttEntry>& chart) {
 
 
 // ==========================================
-// 1. FIRST COME, FIRST SERVED (FCFS)
+// 1. FIRST COME, FIRST SERVE (FCFS)
 // ==========================================
 
-void firstComeFirstServe(const vector<Process>& processes) {
+CPUResults firstComeFirstServe(
+    const vector<Process>& processes
+) {
+
+    CPUResults results;
+    results.algorithmName = "FCFS";
+    results.evaluated = true;
 
     if (processes.empty()) {
         cout << "\nNo processes available!\n";
-        return;
+        return results;
     }
 
     vector<Process> sortedProcesses = processes;
@@ -69,8 +64,7 @@ void firstComeFirstServe(const vector<Process>& processes) {
 
     double totalWaitingTime = 0;
     double totalTurnaroundTime = 0;
-
-    vector<GanttEntry> ganttChart;
+    double totalBurstTime = 0;
 
     cout << "\n========== FCFS SCHEDULING ==========\n";
 
@@ -90,7 +84,7 @@ void firstComeFirstServe(const vector<Process>& processes) {
 
         int waitingTime = turnaroundTime - p.burstTime;
 
-        ganttChart.push_back({
+        results.ganttChart.push_back({
             p.processID,
             startTime,
             completionTime
@@ -105,21 +99,36 @@ void firstComeFirstServe(const vector<Process>& processes) {
 
         totalWaitingTime += waitingTime;
         totalTurnaroundTime += turnaroundTime;
+        totalBurstTime += p.burstTime;
 
         currentTime = completionTime;
     }
 
-    displayGanttChart(ganttChart);
+    displayGanttChart(results.ganttChart);
+
+    results.averageWaitingTime =
+        totalWaitingTime / sortedProcesses.size();
+
+    results.averageTurnaroundTime =
+        totalTurnaroundTime / sortedProcesses.size();
+
+    results.cpuUtilization =
+        (totalBurstTime / currentTime) * 100.0;
 
     cout << fixed << setprecision(2);
 
     cout << "\nAverage Waiting Time: "
-         << totalWaitingTime / sortedProcesses.size() << "\n";
+         << results.averageWaitingTime << "\n";
 
     cout << "Average Turnaround Time: "
-         << totalTurnaroundTime / sortedProcesses.size() << "\n";
+         << results.averageTurnaroundTime << "\n";
+
+    cout << "CPU Utilization: "
+         << results.cpuUtilization << "%\n";
 
     cout << "=====================================\n";
+
+    return results;
 }
 
 
@@ -127,16 +136,23 @@ void firstComeFirstServe(const vector<Process>& processes) {
 // 2. ROUND ROBIN (RR)
 // ==========================================
 
-void roundRobin(const vector<Process>& processes, int timeQuantum) {
+CPUResults roundRobin(
+    const vector<Process>& processes,
+    int timeQuantum
+) {
+
+    CPUResults results;
+    results.algorithmName = "Round Robin";
+    results.evaluated = true;
 
     if (processes.empty()) {
         cout << "\nNo processes available!\n";
-        return;
+        return results;
     }
 
     if (timeQuantum <= 0) {
         cout << "\nTime Quantum must be greater than zero!\n";
-        return;
+        return results;
     }
 
     int n = processes.size();
@@ -144,8 +160,6 @@ void roundRobin(const vector<Process>& processes, int timeQuantum) {
     vector<int> remainingTime(n);
     vector<int> completionTime(n, 0);
     vector<int> order(n);
-
-    vector<GanttEntry> ganttChart;
 
     for (int i = 0; i < n; i++) {
         remainingTime[i] = processes[i].burstTime;
@@ -165,6 +179,12 @@ void roundRobin(const vector<Process>& processes, int timeQuantum) {
 
     int currentTime = 0;
     int nextProcess = 0;
+
+    double totalBurstTime = 0;
+
+    for (const Process& p : processes) {
+        totalBurstTime += p.burstTime;
+    }
 
     cout << "\n========== ROUND ROBIN SCHEDULING ==========\n";
 
@@ -201,7 +221,7 @@ void roundRobin(const vector<Process>& processes, int timeQuantum) {
         remainingTime[index] -= executionTime;
 
         // Record CPU execution interval
-        ganttChart.push_back({
+        results.ganttChart.push_back({
             processes[index].processID,
             startTime,
             currentTime
@@ -247,17 +267,29 @@ void roundRobin(const vector<Process>& processes, int timeQuantum) {
         totalTurnaroundTime += turnaroundTime;
     }
 
-    displayGanttChart(ganttChart);
+    displayGanttChart(results.ganttChart);
+
+    results.averageWaitingTime = totalWaitingTime / n;
+
+    results.averageTurnaroundTime = totalTurnaroundTime / n;
+
+    results.cpuUtilization =
+        (totalBurstTime / currentTime) * 100.0;
 
     cout << fixed << setprecision(2);
 
     cout << "\nTime Quantum: " << timeQuantum;
 
     cout << "\nAverage Waiting Time: "
-         << totalWaitingTime / n << "\n";
+         << results.averageWaitingTime << "\n";
 
     cout << "Average Turnaround Time: "
-         << totalTurnaroundTime / n << "\n";
+         << results.averageTurnaroundTime << "\n";
+
+    cout << "CPU Utilization: "
+         << results.cpuUtilization << "%\n";
 
     cout << "============================================\n";
+
+    return results;
 }

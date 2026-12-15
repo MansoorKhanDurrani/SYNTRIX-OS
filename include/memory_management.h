@@ -3,10 +3,11 @@
 #define MEMORY_MANAGEMENT_H
 
 #include "common.h"
+#include "dashboard.h"
 
 // First Fit Memory Allocation
-void firstFitMemoryAllocation(
-    const vector<Process>& processes
+MemoryResults firstFitMemoryAllocation(
+    const std::vector<Process>& processes
 );
 
 #endif
