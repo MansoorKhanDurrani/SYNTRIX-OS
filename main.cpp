@@ -5,6 +5,7 @@
 #include "include/common.h"
 #include "include/cpu_scheduling.h"
 #include "include/memory_management.h"
+#include "include/deadlock_management.h"
 
 using namespace std;
 
@@ -146,9 +147,10 @@ int main() {
     break;
 
             case 5:
-                cout << "\nDeadlock Management Module "
-                     << "will be implemented later.\n";
-                break;
+
+    bankersAlgorithm();
+
+    break;
 
             case 6:
                 cout << "\nExiting application. Goodbye!\n";
