@@ -7,13 +7,15 @@
 using namespace std;
 
 // First Fit Memory Allocation
-void firstFitMemoryAllocation(
+MemoryResults firstFitMemoryAllocation(
     const vector<Process>& processes
 ) {
 
+    MemoryResults results;
+
     if (processes.empty()) {
         cout << "\nNo processes available!\n";
-        return;
+        return results;
     }
 
     int blockCount;
@@ -24,7 +26,7 @@ void firstFitMemoryAllocation(
         cout << "\nInvalid number of memory blocks!\n";
         cin.clear();
         cin.ignore(10000, '\n');
-        return;
+        return results;
     }
 
     vector<int> memoryBlocks(blockCount);
@@ -38,8 +40,13 @@ void firstFitMemoryAllocation(
             cout << "\nInvalid memory block size!\n";
             cin.clear();
             cin.ignore(10000, '\n');
-            return;
+            return results;
         }
+    }
+
+    // Calculate total memory before allocation
+    for (int block : memoryBlocks) {
+        results.totalMemory += block;
     }
 
     vector<int> allocation(processes.size(), -1);
@@ -61,17 +68,27 @@ void firstFitMemoryAllocation(
 
                 remainingAfterAllocation[i] = memoryBlocks[j];
 
+                results.allocatedMemory += processes[i].memoryRequired;
+                results.allocatedProcesses++;
+
                 break;
             }
         }
+    }
+
+    results.unallocatedProcesses =
+        static_cast<int>(processes.size()) -
+        results.allocatedProcesses;
+
+    // Calculate remaining free memory
+    for (int block : memoryBlocks) {
+        results.freeMemory += block;
     }
 
     // Display allocation results
     cout << "\n========== FIRST FIT MEMORY ALLOCATION ==========\n";
 
     cout << "\nProcess\tRequired\tAllocated Block\tRemaining Memory\n";
-
-    int allocatedCount = 0;
 
     for (int i = 0; i < processes.size(); i++) {
 
@@ -84,8 +101,6 @@ void firstFitMemoryAllocation(
 
             cout << "B" << block + 1 << "\t\t"
                  << remainingAfterAllocation[i] << " MB\n";
-
-            allocatedCount++;
         }
         else {
 
@@ -94,10 +109,19 @@ void firstFitMemoryAllocation(
     }
 
     cout << "\nAllocated Processes: "
-         << allocatedCount << "/" << processes.size();
+         << results.allocatedProcesses << "/" << processes.size();
 
     cout << "\nUnallocated Processes: "
-         << processes.size() - allocatedCount;
+         << results.unallocatedProcesses;
+
+    cout << "\n\nTotal Memory: "
+         << results.totalMemory << " MB";
+
+    cout << "\nAllocated Memory: "
+         << results.allocatedMemory << " MB";
+
+    cout << "\nFree Memory: "
+         << results.freeMemory << " MB";
 
     cout << "\n\nRemaining Memory in Blocks:\n";
 
@@ -108,4 +132,7 @@ void firstFitMemoryAllocation(
     }
 
     cout << "=================================================\n";
+    results.evaluated = true;
+
+    return results;
 }

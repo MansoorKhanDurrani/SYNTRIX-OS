@@ -3,11 +3,17 @@
 #define CPU_SCHEDULING_H
 
 #include "common.h"
+#include "dashboard.h"
 
 // CPU Scheduling Algorithms
 
-void firstComeFirstServe(const std::vector<Process>& processes);
+CPUResults firstComeFirstServe(
+    const std::vector<Process>& processes
+);
 
-void roundRobin(const std::vector<Process>& processes, int timeQuantum);
+CPUResults roundRobin(
+    const std::vector<Process>& processes,
+    int timeQuantum
+);
 
 #endif

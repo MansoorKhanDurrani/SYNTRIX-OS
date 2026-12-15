@@ -7,7 +7,9 @@
 using namespace std;
 
 // Banker's Algorithm
-void bankersAlgorithm() {
+DeadlockResults bankersAlgorithm() {
+
+    DeadlockResults results;
 
     int processCount, resourceCount;
 
@@ -21,7 +23,7 @@ void bankersAlgorithm() {
 
     if (processCount <= 0 || resourceCount <= 0) {
         cout << "\nInvalid input!\n";
-        return;
+        return results;
     }
 
     vector<vector<int>> allocation(
@@ -73,7 +75,7 @@ void bankersAlgorithm() {
 
             if (maximum[i][j] < allocation[i][j]) {
                 cout << "\nInvalid matrices: Maximum cannot be less than Allocation.\n";
-                return;
+                return results;
             }
 
             need[i][j] = maximum[i][j] - allocation[i][j];
@@ -82,6 +84,7 @@ void bankersAlgorithm() {
 
     // Banker's Safety Algorithm
     vector<bool> finish(processCount, false);
+
     vector<int> safeSequence;
 
     vector<int> work = available;
@@ -136,9 +139,16 @@ void bankersAlgorithm() {
 
         cout << "\n";
     }
+    results.evaluated = true;
+
+    // Store Results for Dashboard
+    results.isSafe =
+        safeSequence.size() == static_cast<size_t>(processCount);
+
+    results.safeSequence = safeSequence;
 
     // Display Result
-    if (safeSequence.size() == processCount) {
+    if (results.isSafe) {
 
         cout << "\nSystem is in a SAFE state.\n";
         cout << "Safe Sequence: ";
@@ -160,4 +170,6 @@ void bankersAlgorithm() {
     }
 
     cout << "========================================\n";
+
+    return results;
 }

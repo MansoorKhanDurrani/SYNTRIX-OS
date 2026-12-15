@@ -6,6 +6,7 @@
 #include "include/cpu_scheduling.h"
 #include "include/memory_management.h"
 #include "include/deadlock_management.h"
+#include "include/dashboard.h"
 
 using namespace std;
 
@@ -25,13 +26,17 @@ void displayMenu() {
     cout << "3. CPU Scheduling Module\n";
     cout << "4. Memory Management Module\n";
     cout << "5. Deadlock Management Module\n";
-    cout << "6. Exit\n";
+    cout << "6. Results Dashboard\n";
+    cout << "7. Exit\n";
 
     cout << "============================================\n";
 }
 
 // CPU Scheduling submenu
-void cpuSchedulingMenu(const vector<Process>& processes) {
+void cpuSchedulingMenu(
+    const vector<Process>& processes,
+    CPUResults& cpuResults
+) {
 
     int choice;
 
@@ -54,7 +59,7 @@ void cpuSchedulingMenu(const vector<Process>& processes) {
         switch (choice) {
 
             case 1:
-                firstComeFirstServe(processes);
+                cpuResults = firstComeFirstServe(processes);
                 break;
 
             case 2: {
@@ -69,7 +74,7 @@ void cpuSchedulingMenu(const vector<Process>& processes) {
                     break;
                 }
 
-                roundRobin(processes, timeQuantum);
+                cpuResults = roundRobin(processes, timeQuantum);
                 break;
             }
 
@@ -88,6 +93,14 @@ void cpuSchedulingMenu(const vector<Process>& processes) {
 int main() {
 
     vector<Process> processes;
+
+    CPUResults cpuResults;
+    MemoryResults memoryResults;
+    DeadlockResults deadlockResults;
+
+    bool cpuCompleted = false;
+    bool memoryCompleted = false;
+    bool deadlockCompleted = false;
 
     int choice = 0;
 
@@ -109,8 +122,18 @@ int main() {
 
         switch (choice) {
 
-            case 1:
+                        case 1:
                 processes = inputProcesses();
+
+                cpuResults = CPUResults{};
+                memoryResults = MemoryResults{};
+                deadlockResults = DeadlockResults{};
+
+                cpuCompleted = false;
+                memoryCompleted = false;
+                deadlockCompleted = false;
+                break;
+
                 break;
 
             case 2:
@@ -130,37 +153,63 @@ int main() {
                     cout << "\nPlease register processes first!\n";
                 }
                 else {
-                    cpuSchedulingMenu(processes);
+                    cpuSchedulingMenu(processes, cpuResults);
+                    cpuCompleted = cpuResults.evaluated;
                 }
 
                 break;
 
             case 4:
 
-    if (processes.empty()) {
-        cout << "\nPlease register processes first!\n";
-    }
-    else {
-        firstFitMemoryAllocation(processes);
-    }
+                if (processes.empty()) {
+                    cout << "\nPlease register processes first!\n";
+                }
+                else {
+                    memoryResults = firstFitMemoryAllocation(processes);
+memoryCompleted = memoryResults.evaluated;
+                }
 
-    break;
+                break;
 
             case 5:
 
-    bankersAlgorithm();
+               deadlockResults = bankersAlgorithm();
+deadlockCompleted = deadlockResults.evaluated;
 
-    break;
+                break;
 
-            case 6:
+            case 6: {
+
+                if (!cpuCompleted &&
+                    !memoryCompleted &&
+                    !deadlockCompleted) {
+
+                    cout << "\nNo module results available yet!\n";
+                    cout << "Run at least one module first.\n";
+                    break;
+                }
+
+                DashboardData dashboard = buildDashboardData(
+                    static_cast<int>(processes.size()),
+                    cpuResults,
+                    memoryResults,
+                    deadlockResults
+                );
+
+                displayDashboardSummary(dashboard);
+
+                break;
+            }
+
+            case 7:
                 cout << "\nExiting application. Goodbye!\n";
                 break;
 
             default:
-                cout << "\nInvalid choice! Select 1-6.\n";
+                cout << "\nInvalid choice! Select 1-7.\n";
         }
 
-    } while (choice != 6);
+    } while (choice != 7);
 
     return 0;
 }
