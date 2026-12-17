@@ -1,7 +1,26 @@
+
 # Compiled files
 *.exe
 *.o
 *.obj
+*.dll
+*.a
+*.lib
+
+# Qt generated build files
+Makefile
+Makefile.*
+.qmake.stash
+*.pro.user
+*.pro.user.*
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+
+# Build directories
+build/
+debug/
+release/
 
 # Temporary compiler logs
 build-log.txt
@@ -9,3 +28,4 @@ compile-output.txt
 compile-error.txt
 
 # VS Code temporary files
+.vscode/*.log

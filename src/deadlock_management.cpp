@@ -173,3 +173,112 @@ DeadlockResults bankersAlgorithm() {
 
     return results;
 }
+
+// GUI-compatible Banker's Algorithm
+DeadlockResults bankersAlgorithm(
+    const vector<vector<int>>& allocation,
+    const vector<vector<int>>& maximum,
+    const vector<int>& available
+) {
+
+    DeadlockResults results;
+
+    int processCount = static_cast<int>(allocation.size());
+
+    if (processCount == 0 ||
+        maximum.size() != allocation.size() ||
+        available.empty()) {
+        return results;
+    }
+
+    int resourceCount = static_cast<int>(available.size());
+
+    // Validate matrix dimensions and values
+    for (int i = 0; i < processCount; i++) {
+
+        if (allocation[i].size() != available.size() ||
+            maximum[i].size() != available.size()) {
+            return results;
+        }
+
+        for (int j = 0; j < resourceCount; j++) {
+
+            if (allocation[i][j] < 0 ||
+                maximum[i][j] < allocation[i][j]) {
+                return results;
+            }
+        }
+    }
+
+    for (int value : available) {
+        if (value < 0) {
+            return results;
+        }
+    }
+
+    // Calculate Need Matrix
+    vector<vector<int>> need(
+        processCount,
+        vector<int>(resourceCount)
+    );
+
+    for (int i = 0; i < processCount; i++) {
+        for (int j = 0; j < resourceCount; j++) {
+            need[i][j] =
+                maximum[i][j] - allocation[i][j];
+        }
+    }
+
+    // Banker's Safety Algorithm
+    vector<bool> finish(processCount, false);
+    vector<int> safeSequence;
+    vector<int> work = available;
+
+    while (safeSequence.size() <
+           static_cast<size_t>(processCount)) {
+
+        bool found = false;
+
+        for (int i = 0; i < processCount; i++) {
+
+            if (finish[i]) {
+                continue;
+            }
+
+            bool canExecute = true;
+
+            for (int j = 0; j < resourceCount; j++) {
+                if (need[i][j] > work[j]) {
+                    canExecute = false;
+                    break;
+                }
+            }
+
+            if (canExecute) {
+
+                for (int j = 0; j < resourceCount; j++) {
+                    work[j] += allocation[i][j];
+                }
+
+                safeSequence.push_back(i);
+                finish[i] = true;
+                found = true;
+            }
+        }
+
+        if (!found) {
+            break;
+        }
+    }
+
+    // Store results
+    results.evaluated = true;
+
+    results.isSafe =
+        safeSequence.size() ==
+        static_cast<size_t>(processCount);
+
+    results.safeSequence = safeSequence;
+
+    return results;
+}

@@ -136,3 +136,74 @@ MemoryResults firstFitMemoryAllocation(
 
     return results;
 }
+
+// GUI-compatible First Fit Memory Allocation
+MemoryResults firstFitMemoryAllocation(
+    const vector<Process>& processes,
+    const vector<int>& memoryBlocks
+) {
+
+    MemoryResults results;
+
+    if (processes.empty() || memoryBlocks.empty()) {
+        return results;
+    }
+
+    vector<int> remainingBlocks = memoryBlocks;
+
+    // Validate and calculate total memory
+    for (int block : memoryBlocks) {
+
+        if (block <= 0) {
+            return results;
+        }
+
+        results.totalMemory += block;
+    }
+
+    // First Fit allocation
+    for (const Process& process : processes) {
+
+        MemoryAllocationEntry entry;
+
+        entry.processID = process.processID;
+        entry.requiredMemory = process.memoryRequired;
+        entry.allocatedBlock = -1;
+        entry.remainingMemory = -1;
+        entry.allocated = false;
+
+        for (int j = 0; j < static_cast<int>(remainingBlocks.size()); j++) {
+
+            if (remainingBlocks[j] >= process.memoryRequired) {
+
+                remainingBlocks[j] -= process.memoryRequired;
+
+                entry.allocatedBlock = j + 1;
+                entry.remainingMemory = remainingBlocks[j];
+                entry.allocated = true;
+
+                results.allocatedMemory += process.memoryRequired;
+                results.allocatedProcesses++;
+
+                break;
+            }
+        }
+
+        results.allocationDetails.push_back(entry);
+    }
+
+    results.unallocatedProcesses =
+        static_cast<int>(processes.size()) -
+        results.allocatedProcesses;
+
+    // Calculate free memory
+    for (int block : remainingBlocks) {
+        results.freeMemory += block;
+    }
+
+    results.remainingBlocks = remainingBlocks;
+    results.evaluated = true;
+
+    return results;
+}
+

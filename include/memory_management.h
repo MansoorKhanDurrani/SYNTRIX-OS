@@ -9,5 +9,9 @@
 MemoryResults firstFitMemoryAllocation(
     const std::vector<Process>& processes
 );
-
+// GUI-compatible First Fit Memory Allocation
+MemoryResults firstFitMemoryAllocation(
+    const std::vector<Process>& processes,
+    const std::vector<int>& memoryBlocks
+);
 #endif
