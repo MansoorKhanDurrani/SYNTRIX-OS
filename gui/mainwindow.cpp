@@ -21,47 +21,41 @@
 #include <QInputDialog>
 #include <QStringList>
 #include <QRegularExpression>
+#include <QScrollArea>
+
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
-    setWindowTitle("Smart Computer Lab Resource Manager");
+    setWindowTitle("SYNTRIX OS | System Resource Manager");
     resize(1400, 850);
 
     QWidget *central = new QWidget(this);
+    central->setObjectName("centralBackground");
+
     QHBoxLayout *mainLayout = new QHBoxLayout(central);
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(0);
 
     // SIDEBAR
     QWidget *sidebar = new QWidget();
+    sidebar->setObjectName("sidebar");
     sidebar->setFixedWidth(245);
-    sidebar->setStyleSheet("background-color: #0D131B;");
 
     QVBoxLayout *sideLayout = new QVBoxLayout(sidebar);
     sideLayout->setContentsMargins(20, 30, 20, 20);
     sideLayout->setSpacing(12);
 
-    QLabel *logo = new QLabel("SMART LAB");
-    logo->setStyleSheet(
-        "color: #20B486;"
-        "font-size: 23px;"
-        "font-weight: bold;"
-        "padding-bottom: 5px;"
-    );
+    QLabel *logo = new QLabel("SYNTRIX");
+    logo->setObjectName("logo");
 
-    QLabel *subtitle = new QLabel("RESOURCE MANAGER");
-    subtitle->setStyleSheet(
-        "color: #7D8B9B;"
-        "font-size: 10px;"
-        "letter-spacing: 2px;"
-        "padding-bottom: 30px;"
-    );
+    QLabel *subtitle = new QLabel("OS RESOURCE CONTROL");
+    subtitle->setObjectName("subtitle");
 
     sideLayout->addWidget(logo);
     sideLayout->addWidget(subtitle);
 
-    // MAIN PAGE STACK
+    // PAGE STACK
     pages = new QStackedWidget();
 
     setupDashboardPage();
@@ -70,7 +64,7 @@ MainWindow::MainWindow(QWidget *parent)
     setupMemoryPage();
     setupDeadlockPage();
 
-    // SIDEBAR NAVIGATION
+    // NAVIGATION
     QStringList menuItems = {
         "Overview",
         "Processes",
@@ -82,141 +76,299 @@ MainWindow::MainWindow(QWidget *parent)
     for (int i = 0; i < menuItems.size(); i++) {
 
         QPushButton *button = new QPushButton(menuItems[i]);
+        button->setObjectName("navButton");
         button->setCursor(Qt::PointingHandCursor);
-        button->setMinimumHeight(45);
+        button->setMinimumHeight(46);
+        button->setCheckable(true);
 
-        button->setStyleSheet(
-            "QPushButton {"
-            "color: #AAB6C5;"
-            "background: transparent;"
-            "border: none;"
-            "border-radius: 8px;"
-            "text-align: left;"
-            "padding-left: 15px;"
-            "font-size: 13px;"
-            "}"
-            "QPushButton:hover {"
-            "background-color: #182531;"
-            "color: #20B486;"
-            "}"
-        );
+        if (i == 0)
+            button->setChecked(true);
 
         connect(button, &QPushButton::clicked,
-        this, [this, i]() {
+                this, [this, i, button]() {
 
-    pages->setCurrentIndex(i);
+            pages->setCurrentIndex(i);
 
-    if (i == 0) {
-        refreshDashboard();
-    }
-});
+            if (i == 0)
+                refreshDashboard();
+
+            // Update active navigation button
+            QWidget *parentWidget = button->parentWidget();
+
+            for (QPushButton *nav :
+                 parentWidget->findChildren<QPushButton*>()) {
+                nav->setChecked(nav == button);
+            }
+        });
 
         sideLayout->addWidget(button);
     }
 
     sideLayout->addStretch();
 
-    QLabel *version = new QLabel("SMART LAB  |  v1.0");
-    version->setStyleSheet(
-        "color: #526172;"
-        "font-size: 10px;"
-        "padding: 10px;"
-    );
-
+    QLabel *version = new QLabel("SYNTRIX OS  |  v1.0");
+    version->setObjectName("versionLabel");
     sideLayout->addWidget(version);
 
     // MAIN CONTENT
     QWidget *content = new QWidget();
-    content->setStyleSheet("background-color: #080B10;");
+    content->setObjectName("mainContent");
 
     QVBoxLayout *contentLayout = new QVBoxLayout(content);
     contentLayout->setContentsMargins(0, 0, 0, 0);
-    contentLayout->addWidget(pages);
+
+    QScrollArea *scrollArea = new QScrollArea();
+    scrollArea->setWidgetResizable(true);
+    scrollArea->setFrameShape(QFrame::NoFrame);
+    scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    scrollArea->setWidget(pages);
+
+    contentLayout->addWidget(scrollArea);
 
     mainLayout->addWidget(sidebar);
     mainLayout->addWidget(content, 1);
 
     setCentralWidget(central);
-    
-    // Global dark theme styling
-    
-    // Global dark theme styling
-    this->setStyleSheet(this->styleSheet() + R"(
+
+    // CYBERPUNK NEON GLASS THEME
+    setStyleSheet(R"(
+
+        QWidget#centralBackground {
+            background-color: #090D1F;
+        }
+
+        QWidget#sidebar {
+            background-color: #0D1226;
+            border-right: 1px solid #253052;
+        }
+
+        QWidget#mainContent {
+            background-color: #090D1F;
+        }
+
+        QLabel#logo {
+            color: #00E5FF;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            padding-bottom: 5px;
+        }
+
+        QLabel#subtitle {
+            color: #A855F7;
+            font-size: 10px;
+            letter-spacing: 2px;
+            padding-bottom: 30px;
+        }
+
+        QLabel#versionLabel {
+            color: #687493;
+            font-size: 10px;
+            padding: 10px;
+        }
+
+        QPushButton#navButton {
+            color: #AAB7D4;
+            background-color: transparent;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            text-align: left;
+            padding-left: 15px;
+            font-size: 13px;
+        }
+
+        QPushButton#navButton:hover {
+            color: #00E5FF;
+            background-color: #171D38;
+            border: 1px solid #35436D;
+        }
+
+        QPushButton#navButton:checked {
+            color: #00E5FF;
+            background-color: #172440;
+            border: 1px solid #00AFCB;
+            font-weight: bold;
+        }
 
         QLabel {
-            color: #EAF2F8;
-            font-size: 17px;
+            color: #EAFBFF;
+            font-size: 14px;
+            background: transparent;
         }
 
         QLineEdit {
-            background-color: #1B2634;
-            color: #FFFFFF;
-            border: 1px solid #34465A;
-            border-radius: 6px;
-            padding: 10px;
-            font-size: 16px;
-            selection-background-color: #176B87;
-            selection-color: #FFFFFF;
+            background-color: #171D38;
+            color: #EAFBFF;
+            border: 1px solid #35436D;
+            border-radius: 8px;
+            padding: 11px;
+            font-size: 14px;
+            selection-background-color: #00AFCB;
         }
 
         QLineEdit:focus {
-            border: 1px solid #20B486;
+            border: 1px solid #00E5FF;
         }
 
         QLineEdit::placeholder {
-            color: #91A0B3;
+            color: #7886A7;
         }
 
         QPushButton {
-            font-size: 16px;
+            background-color: #172440;
+            color: #EAFBFF;
+            border: 1px solid #35436D;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-weight: bold;
+        }
+
+        QPushButton:hover {
+            background-color: #20345B;
+            border: 1px solid #00E5FF;
+            color: #00E5FF;
+        }
+
+        QPushButton:pressed {
+            background-color: #263B65;
+        }
+
+        QPushButton:disabled {
+            background-color: #101629;
+            color: #596580;
+            border: 1px solid #202A45;
+        }
+
+        QFrame {
+            border-radius: 12px;
         }
 
         QTableWidget {
-            font-size: 16px;
+            background-color: #11182D;
+            alternate-background-color: #171F38;
+            color: #EAFBFF;
+            gridline-color: #293555;
+            border: 1px solid #35436D;
+            border-radius: 10px;
+            selection-background-color: #17445B;
+            selection-color: #FFFFFF;
         }
 
         QHeaderView::section {
-            font-size: 16px;
+            background-color: #1B2542;
+            color: #00E5FF;
+            padding: 12px;
+            border: none;
+            border-bottom: 1px solid #35436D;
+            font-weight: bold;
+        }
+
+        QTableWidget::item {
+            padding: 8px;
+        }
+
+        QScrollArea {
+            background-color: #090D1F;
+            border: none;
+        }
+
+        QScrollBar:vertical {
+            background-color: #0D1226;
+            width: 10px;
+            margin: 0;
+        }
+
+        QScrollBar::handle:vertical {
+            background-color: #35436D;
+            border-radius: 5px;
+            min-height: 25px;
+        }
+
+        QScrollBar::handle:vertical:hover {
+            background-color: #00AFCB;
+        }
+
+        QScrollBar::add-line:vertical,
+        QScrollBar::sub-line:vertical {
+            height: 0;
+        }
+
+        QComboBox {
+            background-color: #171D38;
+            color: #EAFBFF;
+            border: 1px solid #35436D;
+            border-radius: 8px;
+            padding: 9px;
+        }
+
+        QComboBox QAbstractItemView {
+            background-color: #171D38;
+            color: #EAFBFF;
+            selection-background-color: #20345B;
+        }
+
+        QMessageBox {
+            background-color: #11182D;
+        }
+
+        QMessageBox QLabel {
+            color: #EAFBFF;
+        }
+
+        QMessageBox QPushButton {
+            min-width: 75px;
         }
 
     )");
 }
 
+
 // ==========================================
 // PAGE 1: DASHBOARD
 // ==========================================
+
 
 void MainWindow::setupProcessesPage()
 {
     QWidget *page = new QWidget();
     QVBoxLayout *layout = new QVBoxLayout(page);
-    layout->setContentsMargins(35, 30, 35, 30);
+
+    layout->setContentsMargins(30, 25, 30, 25);
     layout->setSpacing(18);
 
+    const QString panelStyle =
+        "QFrame {"
+        "background-color: #171D38;"
+        "border: 1px solid #35436D;"
+        "border-radius: 14px;"
+        "}";
+
+    // PAGE HEADING
     QLabel *heading = new QLabel("Process Management");
     heading->setStyleSheet(
-        "color: #F0F4F8;"
+        "color: #EAFBFF;"
         "font-size: 27px;"
         "font-weight: bold;"
+        "border: none;"
     );
 
     QLabel *description = new QLabel(
-        "Register and manage computer lab processes."
+        "Register, monitor, and control system processes."
     );
-    description->setStyleSheet("color: #8493A5;");
+
+    description->setStyleSheet(
+        "color: #9BAAC8;"
+        "font-size: 14px;"
+        "border: none;"
+    );
 
     layout->addWidget(heading);
     layout->addWidget(description);
 
     // PROCESS INPUT PANEL
     QFrame *inputPanel = new QFrame();
-    inputPanel->setStyleSheet(
-        "QFrame {"
-        "background-color: #111923;"
-        "border: 1px solid #202C39;"
-        "border-radius: 12px;"
-        "}"
-    );
+    inputPanel->setStyleSheet(panelStyle);
 
     QVBoxLayout *panelLayout = new QVBoxLayout(inputPanel);
     panelLayout->setContentsMargins(22, 20, 22, 20);
@@ -224,8 +376,8 @@ void MainWindow::setupProcessesPage()
 
     QLabel *formTitle = new QLabel("Register New Process");
     formTitle->setStyleSheet(
-        "color: #F0F4F8;"
-        "font-size: 17px;"
+        "color: #EAFBFF;"
+        "font-size: 18px;"
         "font-weight: bold;"
         "border: none;"
     );
@@ -238,19 +390,25 @@ void MainWindow::setupProcessesPage()
 
     auto createInput = [](const QString &placeholder) {
         QLineEdit *input = new QLineEdit();
+
         input->setPlaceholderText(placeholder);
-        input->setValidator(new QIntValidator(0, 100000, input));
+        input->setValidator(
+            new QIntValidator(0, 100000, input)
+        );
+
+        input->setMinimumHeight(40);
 
         input->setStyleSheet(
             "QLineEdit {"
-            "background-color: #080B10;"
-            "color: #F0F4F8;"
-            "border: 1px solid #293746;"
-            "border-radius: 7px;"
-            "padding: 10px;"
+            "background-color: #0D1226;"
+            "color: #EAFBFF;"
+            "border: 1px solid #35436D;"
+            "border-radius: 8px;"
+            "padding: 9px;"
             "}"
             "QLineEdit:focus {"
-            "border: 1px solid #20B486;"
+            "border: 1px solid #00E5FF;"
+            "background-color: #111A32;"
             "}"
         );
 
@@ -262,10 +420,26 @@ void MainWindow::setupProcessesPage()
     priorityInput = createInput("Priority");
     memoryInput = createInput("Memory in MB");
 
-    formLayout->addWidget(new QLabel("Arrival Time"), 0, 0);
-    formLayout->addWidget(new QLabel("Burst Time"), 0, 1);
-    formLayout->addWidget(new QLabel("Priority"), 0, 2);
-    formLayout->addWidget(new QLabel("Memory (MB)"), 0, 3);
+    QString labelStyle =
+        "color: #B8C5DF;"
+        "font-size: 13px;"
+        "font-weight: bold;"
+        "border: none;";
+
+    QLabel *arrivalLabel = new QLabel("Arrival Time");
+    QLabel *burstLabel = new QLabel("Burst Time");
+    QLabel *priorityLabel = new QLabel("Priority");
+    QLabel *memoryLabel = new QLabel("Memory (MB)");
+
+    arrivalLabel->setStyleSheet(labelStyle);
+    burstLabel->setStyleSheet(labelStyle);
+    priorityLabel->setStyleSheet(labelStyle);
+    memoryLabel->setStyleSheet(labelStyle);
+
+    formLayout->addWidget(arrivalLabel, 0, 0);
+    formLayout->addWidget(burstLabel, 0, 1);
+    formLayout->addWidget(priorityLabel, 0, 2);
+    formLayout->addWidget(memoryLabel, 0, 3);
 
     formLayout->addWidget(arrivalInput, 1, 0);
     formLayout->addWidget(burstInput, 1, 1);
@@ -278,21 +452,25 @@ void MainWindow::setupProcessesPage()
 
     panelLayout->addLayout(formLayout);
 
+    // ADD PROCESS BUTTON
     QPushButton *addButton = new QPushButton("+  Add Process");
     addButton->setCursor(Qt::PointingHandCursor);
-    addButton->setMinimumHeight(42);
+    addButton->setMinimumHeight(43);
 
     addButton->setStyleSheet(
         "QPushButton {"
-        "background-color: #20B486;"
-        "color: #080B10;"
+        "background-color: #00E5FF;"
+        "color: #090D1F;"
         "font-weight: bold;"
         "border: none;"
-        "border-radius: 7px;"
-        "padding: 8px 18px;"
+        "border-radius: 8px;"
+        "padding: 9px 18px;"
         "}"
         "QPushButton:hover {"
-        "background-color: #28C99A;"
+        "background-color: #7CF3FF;"
+        "}"
+        "QPushButton:pressed {"
+        "background-color: #00B8D4;"
         "}"
     );
 
@@ -300,25 +478,28 @@ void MainWindow::setupProcessesPage()
 
     layout->addWidget(inputPanel);
 
-    // PROCESS TABLE
+    // REGISTERED PROCESSES TABLE
     QLabel *tableTitle = new QLabel("Registered Processes");
+
     tableTitle->setStyleSheet(
-        "color: #F0F4F8;"
-        "font-size: 17px;"
+        "color: #EAFBFF;"
+        "font-size: 18px;"
         "font-weight: bold;"
+        "border: none;"
     );
 
     layout->addWidget(tableTitle);
 
-    processTable = new QTableWidget();
-    processTable->setColumnCount(5);
+    processTable = new QTableWidget(0, 7);
 
     processTable->setHorizontalHeaderLabels({
         "Process ID",
-        "Arrival Time",
-        "Burst Time",
+        "Arrival",
+        "Burst",
+        "Remaining",
         "Priority",
-        "Memory (MB)"
+        "Memory (MB)",
+        "Status"
     });
 
     processTable->horizontalHeader()->setSectionResizeMode(
@@ -326,37 +507,138 @@ void MainWindow::setupProcessesPage()
     );
 
     processTable->verticalHeader()->setVisible(false);
-    processTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    processTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    processTable->setEditTriggers(
+        QAbstractItemView::NoEditTriggers
+    );
+    processTable->setSelectionBehavior(
+        QAbstractItemView::SelectRows
+    );
     processTable->setAlternatingRowColors(true);
+    processTable->setShowGrid(false);
 
     processTable->setStyleSheet(
         "QTableWidget {"
-        "background-color: #111923;"
-        "color: #DCE5EE;"
-        "gridline-color: #263342;"
-        "border: 1px solid #202C39;"
-        "border-radius: 8px;"
+        "background-color: #0D1226;"
+        "alternate-background-color: #141B35;"
+        "color: #EAFBFF;"
+        "gridline-color: #35436D;"
+        "border: 1px solid #35436D;"
+        "border-radius: 10px;"
+        "selection-background-color: #35436D;"
+        "selection-color: #00E5FF;"
         "}"
         "QHeaderView::section {"
-        "background-color: #182531;"
-        "color: #20B486;"
+        "background-color: #171D38;"
+        "color: #00E5FF;"
         "padding: 12px;"
         "border: none;"
+        "border-bottom: 2px solid #A855F7;"
         "font-weight: bold;"
         "}"
         "QTableWidget::item {"
-        "padding: 8px;"
+        "padding: 9px;"
+        "border: none;"
+        "}"
+        "QTableWidget::item:selected {"
+        "background-color: #29345A;"
+        "color: #00E5FF;"
         "}"
     );
 
     layout->addWidget(processTable, 1);
 
+    // PROCESS LIFECYCLE CONTROL PANEL
+    QFrame *controlPanel = new QFrame();
+    controlPanel->setStyleSheet(panelStyle);
+
+    QHBoxLayout *controlLayout = new QHBoxLayout(controlPanel);
+    controlLayout->setContentsMargins(15, 12, 15, 12);
+    controlLayout->setSpacing(10);
+
+    startProcessButton = new QPushButton("Start");
+    executeProcessButton = new QPushButton("Execute 1 Unit");
+    suspendProcessButton = new QPushButton("Suspend");
+    resumeProcessButton = new QPushButton("Resume");
+    terminateProcessButton = new QPushButton("Terminate");
+
+    QList<QPushButton*> lifecycleButtons = {
+        startProcessButton,
+        executeProcessButton,
+        suspendProcessButton,
+        resumeProcessButton,
+        terminateProcessButton
+    };
+
+    for (QPushButton *button : lifecycleButtons) {
+        button->setMinimumHeight(40);
+        button->setCursor(Qt::PointingHandCursor);
+
+        button->setStyleSheet(
+            "QPushButton {"
+            "background-color: #0D1226;"
+            "color: #DCEBFF;"
+            "border: 1px solid #35436D;"
+            "border-radius: 8px;"
+            "padding: 8px 14px;"
+            "font-weight: bold;"
+            "}"
+            "QPushButton:hover {"
+            "background-color: #29345A;"
+            "border: 1px solid #A855F7;"
+            "color: #EAFBFF;"
+            "}"
+            "QPushButton:pressed {"
+            "background-color: #35436D;"
+            "}"
+            "QPushButton:disabled {"
+            "color: #65718C;"
+            "background-color: #11172D;"
+            "border: 1px solid #252E4D;"
+            "}"
+        );
+
+        controlLayout->addWidget(button);
+    }
+
+    lifecycleStatusLabel = new QLabel(
+        "Select a process to manage its lifecycle."
+    );
+
+    lifecycleStatusLabel->setStyleSheet(
+        "color: #9BAAC8;"
+        "font-size: 13px;"
+        "padding: 5px;"
+        "border: none;"
+    );
+
+    layout->addWidget(controlPanel);
+    layout->addWidget(lifecycleStatusLabel);
+
+    // CONNECTIONS
     connect(addButton, &QPushButton::clicked,
             this, &MainWindow::addProcess);
 
+    connect(startProcessButton, &QPushButton::clicked,
+            this, &MainWindow::startSelectedProcess);
+
+    connect(executeProcessButton, &QPushButton::clicked,
+            this, &MainWindow::executeSelectedProcess);
+
+    connect(suspendProcessButton, &QPushButton::clicked,
+            this, &MainWindow::suspendSelectedProcess);
+
+    connect(resumeProcessButton, &QPushButton::clicked,
+            this, &MainWindow::resumeSelectedProcess);
+
+    connect(terminateProcessButton, &QPushButton::clicked,
+            this, &MainWindow::terminateSelectedProcess);
+
+    connect(processTable, &QTableWidget::itemSelectionChanged,
+            this, &MainWindow::updateProcessControls);
+
     pages->addWidget(page);
 }
+
 
 // ==========================================
 // ADD PROCESS
@@ -401,6 +683,7 @@ void MainWindow::addProcess()
 
     p.arrivalTime = arrival;
     p.burstTime = burst;
+    p.remainingTime = p.burstTime;
     p.priority = priority;
     p.memoryRequired = memory;
 
@@ -434,6 +717,7 @@ void MainWindow::refreshProcessTable()
 
         const Process &p = processes[i];
 
+        // Process ID
         processTable->setItem(
             i, 0,
             new QTableWidgetItem(
@@ -441,24 +725,40 @@ void MainWindow::refreshProcessTable()
             )
         );
 
+        // Arrival Time
         processTable->setItem(
             i, 1,
             new QTableWidgetItem(QString::number(p.arrivalTime))
         );
 
+        // Burst Time
         processTable->setItem(
             i, 2,
             new QTableWidgetItem(QString::number(p.burstTime))
         );
 
+        // Remaining Time
         processTable->setItem(
             i, 3,
+            new QTableWidgetItem(QString::number(p.remainingTime))
+        );
+
+        // Priority
+        processTable->setItem(
+            i, 4,
             new QTableWidgetItem(QString::number(p.priority))
         );
 
+        // Memory
         processTable->setItem(
-            i, 4,
+            i, 5,
             new QTableWidgetItem(QString::number(p.memoryRequired))
+        );
+
+        // Process Status
+        processTable->setItem(
+            i, 6,
+            new QTableWidgetItem(getProcessStateText(p.state))
         );
     }
 }
@@ -467,78 +767,186 @@ void MainWindow::refreshProcessTable()
 // PAGE 3: CPU SCHEDULING
 // ==========================================
 
-
 void MainWindow::setupCPUSchedulingPage()
 {
     QWidget *page = new QWidget();
     QVBoxLayout *layout = new QVBoxLayout(page);
 
-    layout->setContentsMargins(35, 30, 35, 30);
+    layout->setContentsMargins(30, 25, 30, 25);
     layout->setSpacing(20);
 
+    const QString panelStyle =
+        "QFrame {"
+        "background-color: #171D38;"
+        "border: 1px solid #35436D;"
+        "border-radius: 14px;"
+        "}";
+
+    // PAGE HEADING
     QLabel *heading = new QLabel("CPU Scheduling");
+
     heading->setStyleSheet(
-        "color: #F0F4F8;"
+        "color: #EAFBFF;"
         "font-size: 27px;"
         "font-weight: bold;"
+        "border: none;"
     );
 
     QLabel *description = new QLabel(
         "Execute FCFS and Round Robin scheduling algorithms."
     );
-    description->setStyleSheet("color: #8493A5;");
 
-    // Algorithm controls
-    QFrame *controlPanel = new QFrame();
-    controlPanel->setStyleSheet(
-        "QFrame { background-color: #111923; border-radius: 12px; }"
+    description->setStyleSheet(
+        "color: #9BAAC8;"
+        "font-size: 14px;"
+        "border: none;"
     );
 
-    QHBoxLayout *controlLayout = new QHBoxLayout(controlPanel);
+    layout->addWidget(heading);
+    layout->addWidget(description);
+
+    // ALGORITHM CONTROL PANEL
+    QFrame *controlPanel = new QFrame();
+    controlPanel->setStyleSheet(panelStyle);
+
+    QVBoxLayout *panelLayout = new QVBoxLayout(controlPanel);
+    panelLayout->setContentsMargins(22, 20, 22, 20);
+    panelLayout->setSpacing(15);
+
+    QLabel *controlTitle = new QLabel("Select Scheduling Algorithm");
+
+    controlTitle->setStyleSheet(
+        "color: #EAFBFF;"
+        "font-size: 18px;"
+        "font-weight: bold;"
+        "border: none;"
+    );
+
+    panelLayout->addWidget(controlTitle);
+
+    QHBoxLayout *controlLayout = new QHBoxLayout();
+    controlLayout->setSpacing(15);
 
     QPushButton *fcfsButton = new QPushButton("Run FCFS");
     QPushButton *rrButton = new QPushButton("Run Round Robin");
 
+    fcfsButton->setMinimumHeight(45);
+    rrButton->setMinimumHeight(45);
+
+    fcfsButton->setCursor(Qt::PointingHandCursor);
+    rrButton->setCursor(Qt::PointingHandCursor);
+
     fcfsButton->setStyleSheet(
-        "QPushButton { background-color: #176B87; color: white;"
-        "padding: 12px 22px; border-radius: 7px; font-weight: bold; }"
-        "QPushButton:hover { background-color: #2185A5; }"
+        "QPushButton {"
+        "background-color: #00E5FF;"
+        "color: #090D1F;"
+        "padding: 11px 24px;"
+        "border: none;"
+        "border-radius: 8px;"
+        "font-weight: bold;"
+        "font-size: 14px;"
+        "}"
+        "QPushButton:hover {"
+        "background-color: #7CF3FF;"
+        "}"
+        "QPushButton:pressed {"
+        "background-color: #00B8D4;"
+        "}"
     );
 
     rrButton->setStyleSheet(
-        "QPushButton { background-color: #7047A3; color: white;"
-        "padding: 12px 22px; border-radius: 7px; font-weight: bold; }"
-        "QPushButton:hover { background-color: #865CC0; }"
+        "QPushButton {"
+        "background-color: #A855F7;"
+        "color: white;"
+        "padding: 11px 24px;"
+        "border: none;"
+        "border-radius: 8px;"
+        "font-weight: bold;"
+        "font-size: 14px;"
+        "}"
+        "QPushButton:hover {"
+        "background-color: #BE83FA;"
+        "}"
+        "QPushButton:pressed {"
+        "background-color: #8738D0;"
+        "}"
     );
 
     controlLayout->addWidget(fcfsButton);
     controlLayout->addWidget(rrButton);
     controlLayout->addStretch();
 
-    // Results table
+    panelLayout->addLayout(controlLayout);
+
+    layout->addWidget(controlPanel);
+
+    // RESULTS SECTION
+    QLabel *resultsTitle = new QLabel("Scheduling Results");
+
+    resultsTitle->setStyleSheet(
+        "color: #EAFBFF;"
+        "font-size: 19px;"
+        "font-weight: bold;"
+        "border: none;"
+    );
+
+    layout->addWidget(resultsTitle);
+
+    // RESULTS TABLE
     cpuResultsTable = new QTableWidget(0, 4);
+
     cpuResultsTable->setHorizontalHeaderLabels({
-        "Process ID", "Completion Time",
-        "Turnaround Time", "Waiting Time"
+        "Process ID",
+        "Completion Time",
+        "Turnaround Time",
+        "Waiting Time"
     });
 
     cpuResultsTable->horizontalHeader()->setSectionResizeMode(
         QHeaderView::Stretch
     );
 
-    cpuResultsTable->setStyleSheet(
-        "QTableWidget { background-color: #111923; color: #F0F4F8;"
-        "gridline-color: #263444; border: none; }"
-        "QHeaderView::section { background-color: #192635;"
-        "color: #20B486; padding: 10px; border: none; }"
+    cpuResultsTable->verticalHeader()->setVisible(false);
+
+    cpuResultsTable->setEditTriggers(
+        QAbstractItemView::NoEditTriggers
     );
 
-    layout->addWidget(heading);
-    layout->addWidget(description);
-    layout->addWidget(controlPanel);
-    layout->addWidget(cpuResultsTable);
-    layout->addStretch();
+    cpuResultsTable->setSelectionBehavior(
+        QAbstractItemView::SelectRows
+    );
 
+    cpuResultsTable->setAlternatingRowColors(true);
+    cpuResultsTable->setShowGrid(false);
+
+    cpuResultsTable->setStyleSheet(
+        "QTableWidget {"
+        "background-color: #0D1226;"
+        "alternate-background-color: #141B35;"
+        "color: #EAFBFF;"
+        "gridline-color: #35436D;"
+        "border: 1px solid #35436D;"
+        "border-radius: 10px;"
+        "selection-background-color: #29345A;"
+        "selection-color: #00E5FF;"
+        "}"
+        "QHeaderView::section {"
+        "background-color: #171D38;"
+        "color: #00E5FF;"
+        "padding: 13px;"
+        "border: none;"
+        "border-bottom: 2px solid #A855F7;"
+        "font-weight: bold;"
+        "}"
+        "QTableWidget::item {"
+        "padding: 10px;"
+        "border: none;"
+        "}"
+    );
+
+    layout->addWidget(cpuResultsTable, 1);
+
+    // BUTTON CONNECTIONS
     connect(fcfsButton, &QPushButton::clicked,
             this, &MainWindow::runFCFS);
 
@@ -547,6 +955,7 @@ void MainWindow::setupCPUSchedulingPage()
 
     pages->addWidget(page);
 }
+
 
 
 // ==========================================
@@ -559,61 +968,134 @@ void MainWindow::setupMemoryPage()
     QWidget *page = new QWidget();
     QVBoxLayout *layout = new QVBoxLayout(page);
 
-    layout->setContentsMargins(35, 30, 35, 30);
+    layout->setContentsMargins(30, 25, 30, 25);
     layout->setSpacing(20);
 
+    const QString panelStyle =
+        "QFrame {"
+        "background-color: #171D38;"
+        "border: 1px solid #35436D;"
+        "border-radius: 14px;"
+        "}";
+
+    // PAGE HEADING
     QLabel *heading = new QLabel("Memory Management");
+
     heading->setStyleSheet(
-        "color: #F0F4F8;"
+        "color: #EAFBFF;"
         "font-size: 27px;"
         "font-weight: bold;"
+        "border: none;"
     );
 
     QLabel *description = new QLabel(
         "Allocate memory to registered processes using First Fit."
     );
-    description->setStyleSheet("color: #8493A5;");
 
-    // Memory block input panel
-    QFrame *inputPanel = new QFrame();
-    inputPanel->setStyleSheet(
-        "QFrame { background-color: #111923; border-radius: 12px; }"
+    description->setStyleSheet(
+        "color: #9BAAC8;"
+        "font-size: 14px;"
+        "border: none;"
     );
 
+    layout->addWidget(heading);
+    layout->addWidget(description);
+
+    // MEMORY INPUT PANEL
+    QFrame *inputPanel = new QFrame();
+    inputPanel->setStyleSheet(panelStyle);
+
     QVBoxLayout *inputLayout = new QVBoxLayout(inputPanel);
+
+    inputLayout->setContentsMargins(22, 20, 22, 20);
+    inputLayout->setSpacing(15);
+
+    QLabel *inputTitle = new QLabel("Memory Allocation Configuration");
+
+    inputTitle->setStyleSheet(
+        "color: #EAFBFF;"
+        "font-size: 18px;"
+        "font-weight: bold;"
+        "border: none;"
+    );
 
     QLabel *inputLabel = new QLabel(
         "Memory Block Sizes (MB)"
     );
+
     inputLabel->setStyleSheet(
-        "color: #F0F4F8; font-weight: bold;"
+        "color: #B8C5DF;"
+        "font-size: 13px;"
+        "font-weight: bold;"
+        "border: none;"
     );
 
     memoryBlocksInput = new QLineEdit();
+
     memoryBlocksInput->setPlaceholderText(
         "Example: 100, 500, 200, 300"
     );
+
+    memoryBlocksInput->setMinimumHeight(43);
+
     memoryBlocksInput->setStyleSheet(
-        "QLineEdit { background-color: #192635; color: white;"
-        "padding: 12px; border: 1px solid #263444;"
-        "border-radius: 6px; }"
+        "QLineEdit {"
+        "background-color: #0D1226;"
+        "color: #EAFBFF;"
+        "padding: 10px;"
+        "border: 1px solid #35436D;"
+        "border-radius: 8px;"
+        "}"
+        "QLineEdit:focus {"
+        "border: 1px solid #00E5FF;"
+        "background-color: #111A32;"
+        "}"
     );
 
     QPushButton *allocateButton =
         new QPushButton("Run First Fit Allocation");
 
+    allocateButton->setMinimumHeight(45);
+    allocateButton->setCursor(Qt::PointingHandCursor);
+
     allocateButton->setStyleSheet(
-        "QPushButton { background-color: #176B87; color: white;"
-        "padding: 12px 22px; border-radius: 7px;"
-        "font-weight: bold; }"
-        "QPushButton:hover { background-color: #2185A5; }"
+        "QPushButton {"
+        "background-color: #A855F7;"
+        "color: white;"
+        "padding: 11px 22px;"
+        "border: none;"
+        "border-radius: 8px;"
+        "font-weight: bold;"
+        "font-size: 14px;"
+        "}"
+        "QPushButton:hover {"
+        "background-color: #BE83FA;"
+        "}"
+        "QPushButton:pressed {"
+        "background-color: #8738D0;"
+        "}"
     );
 
+    inputLayout->addWidget(inputTitle);
     inputLayout->addWidget(inputLabel);
     inputLayout->addWidget(memoryBlocksInput);
     inputLayout->addWidget(allocateButton);
 
-    // Allocation results table
+    layout->addWidget(inputPanel);
+
+    // ALLOCATION RESULTS SECTION
+    QLabel *resultsTitle = new QLabel("Memory Allocation Results");
+
+    resultsTitle->setStyleSheet(
+        "color: #EAFBFF;"
+        "font-size: 19px;"
+        "font-weight: bold;"
+        "border: none;"
+    );
+
+    layout->addWidget(resultsTitle);
+
+    // RESULTS TABLE
     memoryResultsTable = new QTableWidget(0, 5);
 
     memoryResultsTable->setHorizontalHeaderLabels({
@@ -628,19 +1110,53 @@ void MainWindow::setupMemoryPage()
         QHeaderView::Stretch
     );
 
-    memoryResultsTable->setStyleSheet(
-        "QTableWidget { background-color: #111923; color: #F0F4F8;"
-        "gridline-color: #263444; border: none; }"
-        "QHeaderView::section { background-color: #192635;"
-        "color: #20B486; padding: 10px; border: none; }"
+    memoryResultsTable->verticalHeader()->setVisible(false);
+
+    memoryResultsTable->setEditTriggers(
+        QAbstractItemView::NoEditTriggers
     );
 
-    layout->addWidget(heading);
-    layout->addWidget(description);
-    layout->addWidget(inputPanel);
-    layout->addWidget(memoryResultsTable);
+    memoryResultsTable->setSelectionBehavior(
+        QAbstractItemView::SelectRows
+    );
+
+    memoryResultsTable->setAlternatingRowColors(true);
+    memoryResultsTable->setShowGrid(false);
+
+    memoryResultsTable->setStyleSheet(
+        "QTableWidget {"
+        "background-color: #0D1226;"
+        "alternate-background-color: #141B35;"
+        "color: #EAFBFF;"
+        "gridline-color: #35436D;"
+        "border: 1px solid #35436D;"
+        "border-radius: 10px;"
+        "selection-background-color: #29345A;"
+        "selection-color: #00E5FF;"
+        "}"
+        "QHeaderView::section {"
+        "background-color: #171D38;"
+        "color: #00E5FF;"
+        "padding: 13px;"
+        "border: none;"
+        "border-bottom: 2px solid #A855F7;"
+        "font-weight: bold;"
+        "}"
+        "QTableWidget::item {"
+        "padding: 10px;"
+        "border: none;"
+        "}"
+        "QTableWidget::item:selected {"
+        "background-color: #29345A;"
+        "color: #00E5FF;"
+        "}"
+    );
+
+    layout->addWidget(memoryResultsTable, 1);
+
     layout->addStretch();
 
+    // BUTTON CONNECTION
     connect(allocateButton, &QPushButton::clicked,
             this, &MainWindow::runFirstFit);
 
@@ -658,81 +1174,166 @@ void MainWindow::setupDeadlockPage()
     QWidget *page = new QWidget();
     QVBoxLayout *layout = new QVBoxLayout(page);
 
+    layout->setContentsMargins(30, 25, 30, 25);
+    layout->setSpacing(18);
+
+    const QString panelStyle =
+        "QFrame {"
+        "background-color: #171D38;"
+        "border: 1px solid #35436D;"
+        "border-radius: 14px;"
+        "}";
+
+    // PAGE HEADING
     QLabel *heading = new QLabel("Deadlock Management");
+
+    heading->setStyleSheet(
+        "font-size: 27px;"
+        "font-weight: bold;"
+        "color: #EAFBFF;"
+        "border: none;"
+    );
+
     QLabel *description = new QLabel(
         "Analyze system safety using Banker's Algorithm."
     );
 
-    heading->setStyleSheet(
-        "font-size: 26px; font-weight: bold; color: #EAF2F8;"
-    );
-
     description->setStyleSheet(
-        "font-size: 13px; color: #9AAABD;"
-    );
-
-    QLabel *allocationLabel = new QLabel(
-        "Allocation Matrix (one process per row):"
-    );
-
-    allocationInput = new QLineEdit();
-    allocationInput->setPlaceholderText(
-        "Example: 0 1 0; 2 0 0; 3 0 2"
-    );
-
-    QLabel *maximumLabel = new QLabel(
-        "Maximum Matrix (one process per row):"
-    );
-
-    maximumInput = new QLineEdit();
-    maximumInput->setPlaceholderText(
-        "Example: 7 5 3; 3 2 2; 9 0 2"
-    );
-
-    QLabel *availableLabel = new QLabel(
-        "Available Resources:"
-    );
-
-    availableInput = new QLineEdit();
-    availableInput->setPlaceholderText(
-        "Example: 3 3 2"
-    );
-
-    QPushButton *runButton = new QPushButton(
-        "Run Banker's Algorithm"
-    );
-
-    runButton->setStyleSheet(
-        "QPushButton {"
-        "background-color: #176B87;"
-        "color: white;"
-        "padding: 12px;"
-        "border-radius: 6px;"
-        "font-weight: bold;"
-        "}"
-        "QPushButton:hover {"
-        "background-color: #2185A5;"
-        "}"
+        "font-size: 14px;"
+        "color: #9BAAC8;"
+        "border: none;"
     );
 
     layout->addWidget(heading);
     layout->addWidget(description);
-    layout->addSpacing(20);
 
-    layout->addWidget(allocationLabel);
-    layout->addWidget(allocationInput);
+    // RESOURCE INPUT PANEL
+    QFrame *inputPanel = new QFrame();
+    inputPanel->setStyleSheet(panelStyle);
 
-    layout->addWidget(maximumLabel);
-    layout->addWidget(maximumInput);
+    QVBoxLayout *inputLayout = new QVBoxLayout(inputPanel);
+    inputLayout->setContentsMargins(22, 20, 22, 20);
+    inputLayout->setSpacing(16);
 
-    layout->addWidget(availableLabel);
-    layout->addWidget(availableInput);
+    QLabel *inputTitle = new QLabel(
+        "Resource Allocation Configuration"
+    );
 
-    layout->addSpacing(15);
+    inputTitle->setStyleSheet(
+        "font-size: 18px;"
+        "font-weight: bold;"
+        "color: #EAFBFF;"
+        "border: none;"
+    );
+
+    inputLayout->addWidget(inputTitle);
+
+    // COMMON INPUT STYLE
+    auto createResourceInput = [](const QString &placeholder) {
+
+        QLineEdit *input = new QLineEdit();
+
+        input->setPlaceholderText(placeholder);
+        input->setMinimumHeight(43);
+
+        input->setStyleSheet(
+            "QLineEdit {"
+            "background-color: #0D1226;"
+            "color: #EAFBFF;"
+            "padding: 10px;"
+            "border: 1px solid #35436D;"
+            "border-radius: 8px;"
+            "}"
+            "QLineEdit:focus {"
+            "border: 1px solid #00E5FF;"
+            "background-color: #111A32;"
+            "}"
+        );
+
+        return input;
+    };
+
+    QString labelStyle =
+        "color: #B8C5DF;"
+        "font-size: 13px;"
+        "font-weight: bold;"
+        "border: none;";
+
+    // ALLOCATION MATRIX
+    QLabel *allocationLabel = new QLabel(
+        "Allocation Matrix (one process per row)"
+    );
+
+    allocationLabel->setStyleSheet(labelStyle);
+
+    allocationInput = createResourceInput(
+        "Example: 0 1 0; 2 0 0; 3 0 2"
+    );
+
+    inputLayout->addWidget(allocationLabel);
+    inputLayout->addWidget(allocationInput);
+
+    // MAXIMUM MATRIX
+    QLabel *maximumLabel = new QLabel(
+        "Maximum Matrix (one process per row)"
+    );
+
+    maximumLabel->setStyleSheet(labelStyle);
+
+    maximumInput = createResourceInput(
+        "Example: 7 5 3; 3 2 2; 9 0 2"
+    );
+
+    inputLayout->addWidget(maximumLabel);
+    inputLayout->addWidget(maximumInput);
+
+    // AVAILABLE RESOURCES
+    QLabel *availableLabel = new QLabel(
+        "Available Resources"
+    );
+
+    availableLabel->setStyleSheet(labelStyle);
+
+    availableInput = createResourceInput(
+        "Example: 3 3 2"
+    );
+
+    inputLayout->addWidget(availableLabel);
+    inputLayout->addWidget(availableInput);
+
+    layout->addWidget(inputPanel);
+
+    // BANKER'S ALGORITHM BUTTON
+    QPushButton *runButton = new QPushButton(
+        "Run Banker's Algorithm"
+    );
+
+    runButton->setMinimumHeight(46);
+    runButton->setCursor(Qt::PointingHandCursor);
+
+    runButton->setStyleSheet(
+        "QPushButton {"
+        "background-color: #A855F7;"
+        "color: white;"
+        "padding: 12px 22px;"
+        "border: none;"
+        "border-radius: 8px;"
+        "font-weight: bold;"
+        "font-size: 14px;"
+        "}"
+        "QPushButton:hover {"
+        "background-color: #BE83FA;"
+        "}"
+        "QPushButton:pressed {"
+        "background-color: #8738D0;"
+        "}"
+    );
+
     layout->addWidget(runButton);
 
     layout->addStretch();
 
+    // BUTTON CONNECTION
     connect(
         runButton,
         &QPushButton::clicked,
@@ -744,6 +1345,7 @@ void MainWindow::setupDeadlockPage()
 }
 
 
+
 void MainWindow::setupDashboardPage()
 {
     QWidget *page = new QWidget();
@@ -752,11 +1354,13 @@ void MainWindow::setupDashboardPage()
     layout->setContentsMargins(30, 25, 30, 25);
     layout->setSpacing(20);
 
+    // Dashboard Heading
     QLabel *heading = new QLabel("Dashboard Overview");
     heading->setStyleSheet(
-        "font-size: 26px;"
+        "font-size: 27px;"
         "font-weight: bold;"
-        "color: #EAF2F8;"
+        "color: #EAFBFF;"
+        "border: none;"
     );
 
     QLabel *description = new QLabel(
@@ -765,41 +1369,54 @@ void MainWindow::setupDashboardPage()
 
     description->setStyleSheet(
         "font-size: 14px;"
-        "color: #91A0B3;"
+        "color: #9BAAC8;"
+        "border: none;"
     );
 
     layout->addWidget(heading);
     layout->addWidget(description);
 
+    // Reusable Glass Card Style
+    const QString cardStyle =
+        "QFrame {"
+        "background-color: #171D38;"
+        "border: 1px solid #35436D;"
+        "border-radius: 14px;"
+        "}";
+
     // KPI Cards
     QGridLayout *kpiLayout = new QGridLayout();
-    kpiLayout->setSpacing(15);
+    kpiLayout->setSpacing(16);
 
     auto createCard = [](QString title, QLabel **valueLabel) {
 
         QFrame *card = new QFrame();
+
         card->setStyleSheet(
             "QFrame {"
-            "background-color: #111923;"
-            "border: 1px solid #253447;"
-            "border-radius: 12px;"
+            "background-color: #171D38;"
+            "border: 1px solid #35436D;"
+            "border-radius: 14px;"
             "}"
         );
 
         QVBoxLayout *cardLayout = new QVBoxLayout(card);
-        cardLayout->setContentsMargins(18, 18, 18, 18);
+        cardLayout->setContentsMargins(20, 18, 20, 18);
+        cardLayout->setSpacing(12);
 
         QLabel *titleLabel = new QLabel(title);
         titleLabel->setStyleSheet(
-            "color: #91A0B3;"
-            "font-size: 13px;"
+            "color: #9BAAC8;"
+            "font-size: 12px;"
+            "font-weight: bold;"
+            "letter-spacing: 1px;"
             "border: none;"
         );
 
         *valueLabel = new QLabel("Not Run");
         (*valueLabel)->setStyleSheet(
-            "color: #20B486;"
-            "font-size: 25px;"
+            "color: #00E5FF;"
+            "font-size: 26px;"
             "font-weight: bold;"
             "border: none;"
         );
@@ -828,143 +1445,154 @@ void MainWindow::setupDashboardPage()
 
     layout->addLayout(kpiLayout);
 
-    // CPU Information
-   
-// CPU Scheduling and Gantt Chart
-QFrame *cpuCard = new QFrame();
+    // CPU Scheduling Card
+    QFrame *cpuCard = new QFrame();
+    cpuCard->setStyleSheet(cardStyle);
 
-cpuCard->setStyleSheet(
-    "QFrame {"
-    "background-color: #111923;"
-    "border: 1px solid #253447;"
-    "border-radius: 12px;"
-    "}"
-);
+    QVBoxLayout *cpuLayout = new QVBoxLayout(cpuCard);
+    cpuLayout->setContentsMargins(22, 20, 22, 20);
+    cpuLayout->setSpacing(12);
 
-QVBoxLayout *cpuLayout = new QVBoxLayout(cpuCard);
-
-QLabel *cpuTitle = new QLabel("CPU Scheduling Performance");
-cpuTitle->setStyleSheet(
-    "font-size: 19px;"
-    "font-weight: bold;"
-    "border: none;"
-);
-
-cpuAlgorithmValue = new QLabel("Not Run");
-cpuAlgorithmValue->setStyleSheet(
-    "color: #20B486;"
-    "font-size: 16px;"
-    "border: none;"
-);
-// CPU Performance Metrics
-averageWaitingValue = new QLabel("Average Waiting Time: Not Run");
-
-averageTurnaroundValue = new QLabel(
-    "Average Turnaround Time: Not Run"
-);
-
-averageWaitingValue->setStyleSheet(
-    "color: #AAB6C5;"
-    "font-size: 14px;"
-    "border: none;"
-);
-
-averageTurnaroundValue->setStyleSheet(
-    "color: #AAB6C5;"
-    "font-size: 14px;"
-    "border: none;"
-);
-
-QLabel *ganttTitle = new QLabel("CPU Gantt Chart");
-ganttTitle->setStyleSheet(
-    "font-size: 15px;"
-    "font-weight: bold;"
-    "border: none;"
-);
-
-ganttChartContainer = new QWidget();
-
-QVBoxLayout *ganttLayout = new QVBoxLayout(ganttChartContainer);
-ganttLayout->setContentsMargins(0, 10, 0, 10);
-ganttLayout->setSpacing(3);
-
-cpuLayout->addWidget(cpuTitle);
-cpuLayout->addWidget(cpuAlgorithmValue);
-cpuLayout->addWidget(averageWaitingValue);
-cpuLayout->addWidget(averageTurnaroundValue);
-cpuLayout->addWidget(ganttTitle);
-cpuLayout->addWidget(ganttChartContainer);
-
-layout->addWidget(cpuCard);
-// Memory Allocation Visualization
-QFrame *memoryCard = new QFrame();
-
-memoryCard->setStyleSheet(
-    "QFrame {"
-    "background-color: #111923;"
-    "border: 1px solid #253447;"
-    "border-radius: 12px;"
-    "}"
-);
-
-QVBoxLayout *memoryLayout = new QVBoxLayout(memoryCard);
-
-QLabel *memoryTitle = new QLabel("Memory Allocation Overview");
-
-memoryTitle->setStyleSheet(
-    "font-size: 19px;"
-    "font-weight: bold;"
-    "border: none;"
-);
-
-memoryChartContainer = new QWidget();
-
-QVBoxLayout *memoryChartLayout =
-    new QVBoxLayout(memoryChartContainer);
-
-memoryChartLayout->setContentsMargins(0, 8, 0, 8);
-memoryChartLayout->setSpacing(8);
-
-memoryLayout->addWidget(memoryTitle);
-memorySummaryValue = new QLabel(
-    "Total: Not Run | Allocated: Not Run | Free: Not Run"
-);
-
-memorySummaryValue->setStyleSheet(
-    "color: #91A0B3;"
-    "font-size: 14px;"
-    "border: none;"
-);
-
-memoryLayout->addWidget(memorySummaryValue);
-memoryLayout->addWidget(memoryChartContainer);
-
-layout->addWidget(memoryCard);
-
-
-    // Deadlock Information
-    QFrame *deadlockCard = new QFrame();
-    deadlockCard->setStyleSheet(
-        "background-color: #111923;"
-        "border: 1px solid #253447;"
-        "border-radius: 12px;"
+    QLabel *cpuTitle = new QLabel("CPU Scheduling Performance");
+    cpuTitle->setStyleSheet(
+        "font-size: 19px;"
+        "font-weight: bold;"
+        "color: #EAFBFF;"
+        "border: none;"
     );
 
+    cpuAlgorithmValue = new QLabel("Not Run");
+    cpuAlgorithmValue->setStyleSheet(
+        "color: #00E5FF;"
+        "font-size: 16px;"
+        "font-weight: bold;"
+        "border: none;"
+    );
+
+    averageWaitingValue = new QLabel(
+        "Average Waiting Time: Not Run"
+    );
+
+    averageTurnaroundValue = new QLabel(
+        "Average Turnaround Time: Not Run"
+    );
+
+    averageWaitingValue->setStyleSheet(
+        "color: #B8C5DF;"
+        "font-size: 14px;"
+        "border: none;"
+    );
+
+    averageTurnaroundValue->setStyleSheet(
+        "color: #B8C5DF;"
+        "font-size: 14px;"
+        "border: none;"
+    );
+
+    QLabel *ganttTitle = new QLabel("CPU Gantt Chart");
+    ganttTitle->setStyleSheet(
+        "font-size: 15px;"
+        "font-weight: bold;"
+        "color: #A855F7;"
+        "border: none;"
+    );
+
+    ganttChartContainer = new QWidget();
+    ganttChartContainer->setStyleSheet(
+        "background-color: #0D1226;"
+        "border: 1px solid #35436D;"
+        "border-radius: 10px;"
+    );
+
+    QVBoxLayout *ganttLayout = new QVBoxLayout(ganttChartContainer);
+    ganttLayout->setContentsMargins(10, 10, 10, 10);
+    ganttLayout->setSpacing(5);
+
+    cpuLayout->addWidget(cpuTitle);
+    cpuLayout->addWidget(cpuAlgorithmValue);
+    cpuLayout->addWidget(averageWaitingValue);
+    cpuLayout->addWidget(averageTurnaroundValue);
+    cpuLayout->addWidget(ganttTitle);
+    cpuLayout->addWidget(ganttChartContainer);
+
+    layout->addWidget(cpuCard);
+
+    // Memory Allocation Card
+    QFrame *memoryCard = new QFrame();
+    memoryCard->setStyleSheet(cardStyle);
+
+    QVBoxLayout *memoryLayout = new QVBoxLayout(memoryCard);
+    memoryLayout->setContentsMargins(22, 20, 22, 20);
+    memoryLayout->setSpacing(12);
+
+    QLabel *memoryTitle = new QLabel(
+        "Memory Allocation Overview"
+    );
+
+    memoryTitle->setStyleSheet(
+        "font-size: 19px;"
+        "font-weight: bold;"
+        "color: #EAFBFF;"
+        "border: none;"
+    );
+
+    memorySummaryValue = new QLabel(
+        "Total: Not Run | Allocated: Not Run | Free: Not Run"
+    );
+
+    memorySummaryValue->setStyleSheet(
+        "color: #B8C5DF;"
+        "font-size: 14px;"
+        "border: none;"
+    );
+
+    memoryChartContainer = new QWidget();
+    memoryChartContainer->setStyleSheet(
+        "background-color: #0D1226;"
+        "border: 1px solid #35436D;"
+        "border-radius: 10px;"
+    );
+
+    QVBoxLayout *memoryChartLayout =
+        new QVBoxLayout(memoryChartContainer);
+
+    memoryChartLayout->setContentsMargins(10, 10, 10, 10);
+    memoryChartLayout->setSpacing(8);
+
+    memoryLayout->addWidget(memoryTitle);
+    memoryLayout->addWidget(memorySummaryValue);
+    memoryLayout->addWidget(memoryChartContainer);
+
+    layout->addWidget(memoryCard);
+
+    // Deadlock Management Card
+    QFrame *deadlockCard = new QFrame();
+    deadlockCard->setStyleSheet(cardStyle);
+
     QVBoxLayout *deadlockLayout = new QVBoxLayout(deadlockCard);
+    deadlockLayout->setContentsMargins(22, 20, 22, 20);
+    deadlockLayout->setSpacing(12);
 
     QLabel *deadlockTitle = new QLabel("Deadlock Management");
+
     deadlockTitle->setStyleSheet(
         "font-size: 19px;"
         "font-weight: bold;"
+        "color: #EAFBFF;"
         "border: none;"
     );
 
     safeSequenceValue = new QLabel("Not Run");
     safeSequenceValue->setWordWrap(true);
+
     safeSequenceValue->setStyleSheet(
-        "color: #20B486;"
+        "color: #00E5FF;"
         "font-size: 15px;"
-        "border: none;"
+        "font-weight: bold;"
+        "background-color: #0D1226;"
+        "border: 1px solid #35436D;"
+        "border-radius: 8px;"
+        "padding: 12px;"
     );
 
     deadlockLayout->addWidget(deadlockTitle);
@@ -976,6 +1604,7 @@ layout->addWidget(memoryCard);
 
     pages->addWidget(page);
 }
+
 
 
 void MainWindow::runFCFS()
@@ -1093,6 +1722,7 @@ void MainWindow::runRoundRobin()
     refreshDashboard();
 }
 
+
 void MainWindow::runFirstFit()
 {
     if (processes.empty()) {
@@ -1139,8 +1769,33 @@ void MainWindow::runFirstFit()
         memoryBlocks.push_back(blockSize);
     }
 
-    currentMemoryResults =
-        firstFitMemoryAllocation(processes, memoryBlocks);
+    // Include only processes that are not terminated.
+    std::vector<Process> activeProcesses;
+
+    for (const Process& process : processes) {
+        if (process.state != ProcessState::Terminated) {
+            activeProcesses.push_back(process);
+        }
+    }
+
+    // Handle the case where all processes are terminated.
+    if (activeProcesses.empty()) {
+
+        currentMemoryResults = MemoryResults();
+
+        for (int block : memoryBlocks) {
+            currentMemoryResults.totalMemory += block;
+            currentMemoryResults.freeMemory += block;
+        }
+
+        currentMemoryResults.remainingBlocks = memoryBlocks;
+        currentMemoryResults.evaluated = true;
+
+    } else {
+
+        currentMemoryResults =
+            firstFitMemoryAllocation(activeProcesses, memoryBlocks);
+    }
 
     if (!currentMemoryResults.evaluated) {
         QMessageBox::warning(
@@ -1388,7 +2043,7 @@ resultBox.setStyleSheet(R"(
     }
 
     QMessageBox QPushButton {
-        background-color: #176B87;
+        background-color: #A855F7;
         color: white;
         border: none;
         border-radius: 6px;
@@ -1492,7 +2147,7 @@ memorySummaryValue->setText(
         );
         deadlockStatusValue->setStyleSheet(
     currentDashboardData.deadlock.isSafe
-    ? "color: #20B486; font-size: 22px; font-weight: bold;"
+    ? "color: #00E5FF; font-size: 22px; font-weight: bold;"
     : "color: #F07878; font-size: 22px; font-weight: bold;"
 );
 
@@ -1516,7 +2171,7 @@ memorySummaryValue->setText(
         );
         safeSequenceValue->setStyleSheet(
     currentDashboardData.deadlock.isSafe
-    ? "color: #20B486; font-size: 15px; font-weight: bold;"
+    ? "color: #00E5FF; font-size: 15px; font-weight: bold;"
     : "color: #F07878; font-size: 15px; font-weight: bold;"
 );
     }
@@ -1595,14 +2250,14 @@ clearLayout(mainLayout, clearLayout);
         QFrame *block = new QFrame();
         block->setMinimumHeight(65);
 
-        QString blockColor = (entry.processID == "P1") ? "#176B87" :
+        QString blockColor = (entry.processID == "P1") ? "#A855F7" :
                      (entry.processID == "P2") ? "#6D4BC3" :
                      (entry.processID == "P3") ? "#167D68" :
                      "#A65D36";
 
 block->setStyleSheet(
     QString("background-color: %1;"
-            "border: 1px solid #20B486;"
+            "border: 1px solid #00E5FF;"
             "border-radius: 6px;")
         .arg(blockColor)
 );
@@ -1664,7 +2319,7 @@ legendLayout->setSpacing(15);
 
 QStringList processNames = {"P1", "P2", "P3", "P4"};
 QStringList processColors = {
-    "#176B87", "#6D4BC3", "#167D68", "#A65D36"
+    "#A855F7", "#6D4BC3", "#167D68", "#A65D36"
 };
 
 for (int i = 0; i < processNames.size(); i++) {
@@ -1779,7 +2434,7 @@ barLayout->setSpacing(2);
 QFrame *allocatedSegment = new QFrame();
 
 allocatedSegment->setStyleSheet(
-    "background-color: #20B486;"
+    "background-color: #00E5FF;"
     "border-radius: 5px;"
 );
 
@@ -1807,7 +2462,7 @@ QStringList memoryNames = {
 };
 
 QStringList memoryColors = {
-    "#20B486",
+    "#00E5FF",
     "#8B5CF6"
 };
 
@@ -1842,4 +2497,223 @@ legendWidget->setMinimumHeight(35);
 
 mainLayout->addWidget(legendWidget);
 }
+QString MainWindow::getProcessStateText(ProcessState state) const
+{
+    switch (state) {
 
+        case ProcessState::New:
+            return "NEW";
+
+        case ProcessState::Ready:
+            return "READY";
+
+        case ProcessState::Running:
+            return "RUNNING";
+
+        case ProcessState::Waiting:
+            return "WAITING";
+
+        case ProcessState::Terminated:
+            return "TERMINATED";
+    }
+
+    return "UNKNOWN";
+}
+void MainWindow::updateProcessControls()
+{
+    int row = processTable->currentRow();
+
+    // Disable all controls if no process is selected
+    if (row < 0 || row >= static_cast<int>(processes.size())) {
+        startProcessButton->setEnabled(false);
+        executeProcessButton->setEnabled(false);
+        suspendProcessButton->setEnabled(false);
+        resumeProcessButton->setEnabled(false);
+        terminateProcessButton->setEnabled(false);
+        return;
+    }
+
+    const Process &p = processes[row];
+
+    // Check whether another process is using the CPU
+    bool cpuBusy = false;
+
+    for (const Process &process : processes) {
+        if (process.state == ProcessState::Running) {
+            cpuBusy = true;
+            break;
+        }
+    }
+
+    startProcessButton->setEnabled(
+        p.state == ProcessState::New
+    );
+
+    executeProcessButton->setEnabled(
+        p.state == ProcessState::Running ||
+        (p.state == ProcessState::Ready && !cpuBusy)
+    );
+
+    suspendProcessButton->setEnabled(
+        p.state == ProcessState::Ready ||
+        p.state == ProcessState::Running
+    );
+
+    resumeProcessButton->setEnabled(
+        p.state == ProcessState::Waiting
+    );
+
+    terminateProcessButton->setEnabled(
+        p.state != ProcessState::Terminated
+    );
+}
+void MainWindow::startSelectedProcess()
+{
+    int row = processTable->currentRow();
+
+    if (row < 0 || row >= static_cast<int>(processes.size()))
+        return;
+
+    Process &p = processes[row];
+
+    if (p.state != ProcessState::New)
+        return;
+
+    p.state = ProcessState::Ready;
+
+    lifecycleStatusLabel->setText(
+        QString::fromStdString(p.processID) +
+        " moved to READY state."
+    );
+
+    refreshProcessTable();
+    processTable->selectRow(row);
+    updateProcessControls();
+}
+void MainWindow::executeSelectedProcess()
+{
+    int row = processTable->currentRow();
+
+    if (row < 0 || row >= static_cast<int>(processes.size()))
+        return;
+
+    Process &p = processes[row];
+
+    // Start execution if process is READY
+    if (p.state == ProcessState::Ready) {
+
+        // Check whether CPU is occupied
+        for (const Process &process : processes) {
+            if (process.state == ProcessState::Running) {
+                lifecycleStatusLabel->setText(
+                    "CPU is busy with another process."
+                );
+                return;
+            }
+        }
+
+        p.state = ProcessState::Running;
+    }
+
+    if (p.state != ProcessState::Running)
+        return;
+
+    // Execute one simulated CPU time unit
+    if (p.remainingTime > 0) {
+        p.remainingTime--;
+    }
+
+    if (p.remainingTime == 0) {
+        p.state = ProcessState::Terminated;
+
+        lifecycleStatusLabel->setText(
+            QString::fromStdString(p.processID) +
+            " completed execution and TERMINATED."
+        );
+    }
+    else {
+        lifecycleStatusLabel->setText(
+            QString::fromStdString(p.processID) +
+            " is RUNNING. Remaining time: " +
+            QString::number(p.remainingTime)
+        );
+    }
+
+    refreshProcessTable();
+    processTable->selectRow(row);
+    updateProcessControls();
+}
+void MainWindow::suspendSelectedProcess()
+{
+    int row = processTable->currentRow();
+
+    if (row < 0 || row >= static_cast<int>(processes.size()))
+        return;
+
+    Process &p = processes[row];
+
+    if (p.state != ProcessState::Ready &&
+        p.state != ProcessState::Running)
+        return;
+
+    p.state = ProcessState::Waiting;
+    p.suspended = true;
+
+    lifecycleStatusLabel->setText(
+        QString::fromStdString(p.processID) +
+        " has been suspended and moved to WAITING."
+    );
+
+    refreshProcessTable();
+    processTable->selectRow(row);
+    updateProcessControls();
+}
+void MainWindow::resumeSelectedProcess()
+{
+    int row = processTable->currentRow();
+
+    if (row < 0 || row >= static_cast<int>(processes.size()))
+        return;
+
+    Process &p = processes[row];
+
+    if (p.state != ProcessState::Waiting)
+        return;
+
+    p.state = ProcessState::Ready;
+    p.suspended = false;
+
+    lifecycleStatusLabel->setText(
+        QString::fromStdString(p.processID) +
+        " resumed and moved to READY."
+    );
+
+    refreshProcessTable();
+    processTable->selectRow(row);
+    updateProcessControls();
+}
+void MainWindow::terminateSelectedProcess()
+{
+    int row = processTable->currentRow();
+
+    if (row < 0 || row >= static_cast<int>(processes.size()))
+        return;
+
+    Process &p = processes[row];
+
+    if (p.state == ProcessState::Terminated)
+        return;
+
+    p.state = ProcessState::Terminated;
+    p.suspended = false;
+    p.remainingTime = 0;
+
+    lifecycleStatusLabel->setText(
+        QString::fromStdString(p.processID) +
+        " has been TERMINATED."
+    );
+
+    refreshProcessTable();
+    processTable->selectRow(row);
+    updateProcessControls();
+}
