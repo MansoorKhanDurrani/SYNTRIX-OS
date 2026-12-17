@@ -15,8 +15,9 @@ class QLineEdit;
 class QTableWidget;
 class QLabel;
 class QWidget;
-
+class QPushButton;
 class MainWindow : public QMainWindow
+
 {
     Q_OBJECT
 
@@ -34,6 +35,25 @@ private:
     QLineEdit *memoryInput;
     QTableWidget *processTable;
     DashboardData currentDashboardData;
+    // Process Lifecycle Management
+QPushButton *startProcessButton = nullptr;
+QPushButton *executeProcessButton = nullptr;
+QPushButton *suspendProcessButton = nullptr;
+QPushButton *resumeProcessButton = nullptr;
+QPushButton *terminateProcessButton = nullptr;
+
+QLabel *lifecycleStatusLabel = nullptr;
+
+void startSelectedProcess();
+void executeSelectedProcess();
+void suspendSelectedProcess();
+void resumeSelectedProcess();
+void terminateSelectedProcess();
+
+void updateProcessControls();
+QString getProcessStateText(ProcessState state) const;
+
+    
     
     // CPU Scheduling
 QTableWidget *cpuResultsTable;

@@ -9,13 +9,30 @@
 using namespace std;
 
 // Common structure for all processes
+
+// Process lifecycle states
+enum class ProcessState {
+    New,
+    Ready,
+    Running,
+    Waiting,
+    Terminated
+};
+
+// Common structure for all processes
 struct Process {
     string processID;
     int arrivalTime;
     int burstTime;
     int priority;
     int memoryRequired;
+
+    // Process lifecycle information
+    ProcessState state = ProcessState::New;
+    int remainingTime = 0;
+    bool suspended = false;
 };
+
 
 // Display registered processes
 inline void displayProcesses(const vector<Process>& processes) {

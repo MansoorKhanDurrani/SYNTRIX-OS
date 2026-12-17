@@ -1,18 +1,22 @@
-
 # SYNTRIX OS
-### Smart Integrated System for Process Management, Resource Allocation and Operating System Simulation
+### A Mini Operating System Resource Management Simulator
 
-A modular Mini Operating System Simulator developed in C++ with Qt Widgets. SYNTRIX OS demonstrates core operating system concepts through process management, CPU scheduling, memory allocation, and deadlock avoidance.
+SYNTRIX OS is a Mini Operating System Resource Management Simulator developed in C++ using Qt Widgets. It demonstrates fundamental operating system concepts through process management, CPU scheduling, memory allocation, and deadlock avoidance in an interactive desktop application.
 
+The project simulates core OS resource-management operations and presents their results through a graphical dashboard with a Cyberpunk Neon interface.
 
 ## Features
 
 ### 1. Process Management
 - Register processes with arrival time, burst time, priority, and memory requirements.
 - Display registered process details.
+- Start and execute processes.
+- Suspend and resume processes.
+- Terminate processes.
 - Validate process inputs.
 
 ### 2. CPU Scheduling
+
 Implemented algorithms:
 - First Come First Serve (FCFS)
 - Round Robin (RR)
@@ -27,6 +31,7 @@ Results include:
 - Gantt chart visualization
 
 ### 3. Memory Management
+
 Implemented algorithm:
 - First Fit Memory Allocation
 
@@ -39,14 +44,17 @@ Results include:
 - Memory utilization
 
 ### 4. Deadlock Avoidance
+
 Implemented algorithm:
 - Banker's Algorithm
 
 Results include:
 - Safe and unsafe state detection
 - Safe sequence calculation
+- Resource allocation safety analysis
 
 ### 5. Results Dashboard
+
 The Qt desktop dashboard provides:
 - Total registered processes
 - CPU utilization
@@ -56,6 +64,7 @@ The Qt desktop dashboard provides:
 - Deadlock status and safe sequence
 
 ## Technologies Used
+
 - C++
 - Qt Widgets
 - MinGW-w64 GCC
@@ -80,6 +89,7 @@ Smart-Lab-Resource-Manager/
 ## Build and Run
 
 ### Prerequisites
+
 - C++ compiler (MinGW-w64 GCC)
 - Qt 5 Widgets
 - Qt qmake
@@ -111,10 +121,12 @@ mingw32-make
 ## Testing
 
 The project has been tested for:
+
 - FCFS scheduling
 - Round Robin scheduling
 - First Fit memory allocation
 - Banker's Algorithm safe and unsafe states
+- Process lifecycle operations
 - Empty and invalid input handling
 - Dashboard updates
 - GUI navigation and stability
@@ -125,6 +137,10 @@ The project follows a feature-branch workflow:
 
 `feature branches → dev → main`
 
+The `dev` branch is used for integration and testing, while `main` contains stable project releases.
+
 ## Project Purpose
 
-The objective is to demonstrate fundamental Operating Systems concepts through practical C++ implementations and a graphical simulation of computer lab resource management.
+The objective of SYNTRIX OS is to demonstrate fundamental Operating Systems concepts through practical C++ implementations and an interactive graphical simulation of resource-management operations.
+
+**Note:** SYNTRIX OS is an educational operating system simulator. It does not replace or directly manage the hardware resources of an actual operating system.
