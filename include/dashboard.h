@@ -26,16 +26,29 @@ struct CPUResults {
 };
 
 // Memory Management Results
+// Individual Memory Allocation Details
+struct MemoryAllocationEntry {
+    std::string processID;
+    int requiredMemory;
+    int allocatedBlock;
+    int remainingMemory;
+    bool allocated;
+};
+
+// Memory Management Results
 struct MemoryResults {
     bool evaluated = false;
+
     int totalMemory = 0;
     int allocatedMemory = 0;
     int freeMemory = 0;
 
     int allocatedProcesses = 0;
     int unallocatedProcesses = 0;
-};
 
+    std::vector<MemoryAllocationEntry> allocationDetails;
+    std::vector<int> remainingBlocks;
+};
 // Deadlock Management Results
 struct DeadlockResults {
     bool evaluated = false;
